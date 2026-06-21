@@ -1,71 +1,7 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-model Tenant {
-  id        String   @id @default(uuid())
-  name      String
-  apiKey    String   @unique
-  createdAt DateTime @default(now())
-  accounts  Account[]
-}
-
-model Account {
-  id             String   @id @default(uuid())
-  tenantId       String
-  type           String
-  initialBalance Decimal
-  currentEquity  Decimal
-  leverage       Int
-  status         String   @default("active")
-  createdAt      DateTime @default(now())
-
-  tenant    Tenant     @relation(fields: [tenantId], references: [id])
-  positions Position[]
-  orders    Order[]
-  riskRule  RiskRule?
-
-  @@index([tenantId])
-}
-
-model Position {
-  id            String   @id @default(uuid())
-  accountId     String
-  symbol        String
-  side          String
-  volume        Decimal
-  openPrice     Decimal
-  currentPrice  Decimal @default(0)
-  unrealizedPnl Decimal @default(0)
-  openedAt      DateTime @default(now())
-
-  account Account @relation(fields: [accountId], references: [id])
-}
-
-model Order {
-  id        String   @id @default(uuid())
-  accountId String
-  symbol    String
-  side      String
-  volume    Decimal
-  price     Decimal
-  status    String   @default("filled")
-  createdAt DateTime @default(now())
-
-  account Account @relation(fields: [accountId], references: [id])
-}
-
-model RiskRule {
-  accountId            String   @id
-  dailyDrawdownPercent Decimal?
-  maxDrawdownPercent   Decimal?
-  profitTargetPercent  Decimal?
-  updatedAt            DateTime @updatedAt
-
-  account Account @relation(fields: [accountId], references: [id])
-}
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+model Tenant { id String @id @default(uuid()) name String apiKey String @unique createdAt DateTime @default(now()) accounts Account[] }
+model Account { id String @id @default(uuid()) tenantId String type String initialBalance Decimal currentEquity Decimal leverage Int status String @default("active") createdAt DateTime @default(now()) tenant Tenant @relation(fields: [tenantId], references: [id]) positions Position[] orders Order[] riskRule RiskRule? @@index([tenantId]) }
+model Position { id String @id @default(uuid()) accountId String symbol String side String volume Decimal openPrice Decimal currentPrice Decimal @default(0) unrealizedPnl Decimal @default(0) openedAt DateTime @default(now()) account Account @relation(fields: [accountId], references: [id]) }
+model Order { id String @id @default(uuid()) accountId String symbol String side String volume Decimal price Decimal status String @default("filled") createdAt DateTime @default(now()) account Account @relation(fields: [accountId], references: [id]) }
+model RiskRule { accountId String @id dailyDrawdownPercent Decimal? maxDrawdownPercent Decimal? profitTargetPercent Decimal? updatedAt DateTime @updatedAt account Account @relation(fields: [accountId], references: [id]) }
